@@ -938,10 +938,6 @@
 
       <div class="hero-content">
         <div class="hero-left">
-          <div class="hero-pill">
-            <span class="dot"></span>
-            <span id="heroStats">Loading live index…</span>
-          </div>
           <h1 class="hero-title">
             <span class="pull-word" style="animation-delay:0.05s">Vtu</span><span class="pull-word serif-accent" style="animation-delay:0.14s;font-size:1.06em;margin-left:0.04em">Index</span><span class="pull-word pull-badge" style="animation-delay:0.26s">v1</span>
           </h1>
@@ -1121,7 +1117,8 @@
         fetch('/api/v1/sources').then(r => r.json()),
       ]);
 
-      $('heroStats').textContent = `${stats.indexed_resources} indexed resources · ${stats.sources.enabled} VTU sources · hybrid RRF`;
+      const heroStatsEl = $('heroStats');
+      if (heroStatsEl) heroStatsEl.textContent = `${stats.indexed_resources} indexed resources · ${stats.sources.enabled} VTU sources · hybrid RRF`;
 
       const fill = (id, items, v, l) => {
         const el = $(id);
