@@ -1,6 +1,8 @@
 # Centralized Source Registry Configuration
-# Updated with live investigation findings (see SOURCE_INVESTIGATION.md).
-# Add new VTU or future academic sources here without changing engine code.
+# Active, working, robots.txt-compliant VTU academic sources (7 total).
+# Removed:
+# - vtunotesforall (client-rendered Netlify SPA; requires Playwright)
+# - vtu-easy (20/30 sitemap URLs returned HTTP 404)
 
 sources:
   - slug: vtucircle
@@ -20,8 +22,8 @@ sources:
       allowed_discovery_methods: ["sitemap", "internal_link"]
       disallowed_paths: ["/wp-admin/", "/search/", "/archive/", "/201/", "/month/", "/trackback/", "/feed/", "/comments/feed/", "/tag/", "/goaccess.html", "/live-stats.html"]
       crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 2.0
-      max_pages_per_crawl: 150
+      rate_limit_delay_seconds: 1.5
+      max_pages_per_crawl: 400
       max_depth: 3
       requires_js_rendering: false
       terms_notes: "robots.txt 200 OK; WordPress 7.2 behind Cloudflare (no challenge). Sitemap index available."
@@ -44,8 +46,8 @@ sources:
       allowed_discovery_methods: ["sitemap", "internal_link", "rss_feed"]
       disallowed_paths: ["/wp-admin/"]
       crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 2.0
-      max_pages_per_crawl: 150
+      rate_limit_delay_seconds: 1.5
+      max_pages_per_crawl: 600
       max_depth: 3
       requires_js_rendering: false
       terms_notes: "robots.txt 200 OK; WordPress on Apache. 8 child sitemaps under sitemap_index.xml."
@@ -68,8 +70,8 @@ sources:
       allowed_discovery_methods: ["sitemap", "internal_link"]
       disallowed_paths: []
       crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 1.5
-      max_pages_per_crawl: 250
+      rate_limit_delay_seconds: 1.0
+      max_pages_per_crawl: 1000
       max_depth: 3
       requires_js_rendering: false
       terms_notes: "robots.txt explicitly allows * and AI search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot). Flat sitemap.xml has 846 URLs."
@@ -93,8 +95,8 @@ sources:
       allowed_discovery_methods: ["sitemap", "internal_link"]
       disallowed_paths: ["/admin/", "/api/"]
       crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 2.0
-      max_pages_per_crawl: 200
+      rate_limit_delay_seconds: 1.5
+      max_pages_per_crawl: 400
       max_depth: 3
       requires_js_rendering: false
       terms_notes: "robots.txt 200 OK; Next.js SSR app with /subject/<CODE> and /branch/<branch> routes. Uses sitemap-index.xml (hyphen)."
@@ -117,37 +119,12 @@ sources:
       allowed_discovery_methods: ["sitemap", "internal_link", "rss_feed"]
       disallowed_paths: []
       crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 2.0
-      max_pages_per_crawl: 150
+      rate_limit_delay_seconds: 1.5
+      max_pages_per_crawl: 800
       max_depth: 3
       requires_js_rendering: false
       terms_notes: "robots.txt 200 OK (Yoast); WordPress behind Cloudflare (no challenge). 5 child sitemaps under sitemap_index.xml."
       restrictions_summary: "No path restrictions in robots.txt; preserve attribution."
-
-  - slug: vtunotesforall
-    name: VTU Notes For All
-    base_url: https://vtunotesforall.in/
-    category: vtu_resource_site
-    adapter_name: vtunotesforall
-    enabled: true
-    reliability_score: 0.72
-    config:
-      sitemap_urls:
-        - https://vtunotesforall.in/sitemap.xml
-      cms: spa_netlify
-    policy:
-      crawling_allowed: true
-      respect_robots_txt: true
-      allowed_discovery_methods: ["internal_link", "manual_curated"]
-      allowed_paths: ["/branch/", "/placement-guide/", "/profile/", "/about/", "/contact/"]
-      disallowed_paths: ["/private/", "/temp/"]
-      crawl_frequency_hours: 48
-      rate_limit_delay_seconds: 10.0
-      max_pages_per_crawl: 50
-      max_depth: 2
-      requires_js_rendering: true
-      terms_notes: "robots.txt 200 OK; Netlify-hosted client-rendered SPA. /sitemap.xml returns HTML SPA fallback (0 XML <loc> entries)."
-      restrictions_summary: "Honor Crawl-delay: 10 and disallow /private/, /temp/. Requires Playwright JS fallback for dynamic links."
 
   - slug: vtuwise
     name: VTU Wise
@@ -165,35 +142,12 @@ sources:
       allowed_discovery_methods: ["sitemap", "internal_link"]
       disallowed_paths: ["/api/"]
       crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 1.5
-      max_pages_per_crawl: 200
+      rate_limit_delay_seconds: 1.0
+      max_pages_per_crawl: 400
       max_depth: 3
       requires_js_rendering: false
       terms_notes: "robots.txt 200 OK (Allow /, Disallow /api/). Active XML sitemap (247 URLs, lastmod 2026-12-16)."
       restrictions_summary: "Respect Disallow: /api/."
-
-  - slug: vtu-easy
-    name: VTU Easy
-    base_url: https://vtu-easy.com/
-    category: vtu_resource_site
-    adapter_name: generic
-    enabled: true
-    reliability_score: 0.86
-    config:
-      sitemap_urls:
-        - https://vtu-easy.com/sitemap.xml
-    policy:
-      crawling_allowed: true
-      respect_robots_txt: true
-      allowed_discovery_methods: ["sitemap", "internal_link"]
-      disallowed_paths: ["/adblock.html", "/adblock", "/home/adblock.html", "/community/", "/community", "/admin/", "/admin", "/admin.html", "/private/", "/private.html", "/.git/"]
-      crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 1.5
-      max_pages_per_crawl: 250
-      max_depth: 3
-      requires_js_rendering: false
-      terms_notes: "robots.txt 200 OK; Content-Signal: search=yes,ai-train=no,use=reference. Huge sitemap (2,424 URLs, lastmod 2026-10-07)."
-      restrictions_summary: "Search indexing & reference links only (no AI training). Disallow /adblock, /community/, /admin/, /private/."
 
   - slug: vtumate
     name: VTU Mate
@@ -211,8 +165,8 @@ sources:
       allowed_discovery_methods: ["sitemap", "internal_link"]
       disallowed_paths: ["/api/", "/files/", "/admin/", "/editorial-status/", "/demo.html"]
       crawl_frequency_hours: 24
-      rate_limit_delay_seconds: 1.5
-      max_pages_per_crawl: 200
+      rate_limit_delay_seconds: 1.0
+      max_pages_per_crawl: 500
       max_depth: 3
       requires_js_rendering: false
       terms_notes: "robots.txt 200 OK; XML sitemap (369 URLs). Disallows /api/, /files/, /admin/, /editorial-status/, /demo.html."

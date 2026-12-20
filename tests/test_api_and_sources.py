@@ -26,7 +26,7 @@ def test_http_status_classification():
 
 def test_public_endpoints(client, seeded_resources):
     assert client.get("/api/v1/health").status_code == 200
-    assert client.get("/api/v1/sources").json()["count"] == 6
+    assert client.get("/api/v1/sources").json()["count"] == 7
     assert client.get("/api/v1/branches").json()["count"] >= 10
     assert client.get("/api/v1/semesters").json()["count"] == 8
     assert client.get("/api/v1/schemes").json()["count"] >= 4
