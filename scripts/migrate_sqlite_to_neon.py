@@ -68,6 +68,13 @@ def main() -> None:
 
     total_rows = 0
     with src_engine.connect() as src_conn, dst_engine.connect() as dst_conn:
+        # Remove deprecated sources from Neon if present
+        for old_slug in ("vtunotesforall", "vtu-easy"):
+            dst_conn.execute(
+                models.Source.__table__.delete().where(models.Source.__table__.c.slug == old_slug)
+            )
+        dst_conn.commit()
+
         for model in ORDERED_TABLES:
             table = model.__table__
             t0 = time.perf_counter()

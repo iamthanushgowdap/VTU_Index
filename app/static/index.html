@@ -1066,8 +1066,6 @@
         <a href="#search">Search</a>
         <a href="#ask">Ask AI</a>
         <a href="#sources">Sources</a>
-        <a href="#eval">Eval</a>
-        <a href="#metrics">Metrics</a>
       </nav>
 
       <div class="hero-content">
@@ -1193,34 +1191,6 @@
       <div class="grid-2" id="sourcesGrid"></div>
     </section>
 
-    <!-- EVAL + METRICS -->
-    <section class="block grid-2">
-      <div class="panel" id="eval">
-        <div class="section-head">
-          <h2>58-Query Adversarial Benchmark</h2>
-          <span class="muted">EVAL_REPORT.md</span>
-        </div>
-        <table>
-          <thead>
-            <tr><th>Mode</th><th>MRR</th><th>NDCG@10</th><th>R@10</th><th>p95</th></tr>
-          </thead>
-          <tbody>
-            <tr><td><code>keyword</code></td><td>0.8362</td><td>0.7773</td><td>0.7113</td><td>80.0 ms</td></tr>
-            <tr><td><code>semantic</code></td><td>1.0000</td><td>1.0000</td><td>0.9060</td><td>72.1 ms</td></tr>
-            <tr><td><code><strong>hybrid</strong></code></td><td><strong>0.9384</strong></td><td><strong>0.9424</strong></td><td><strong>0.8995</strong></td><td>111.7 ms</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="panel" id="metrics">
-        <div class="section-head">
-          <h2>Live Prometheus Metrics</h2>
-          <button class="btn btn-ghost" id="refreshMetrics" type="button" style="padding:4px 10px;font-size:0.76rem">Refresh</button>
-        </div>
-        <pre id="metricsPre">Loading /api/v1/metrics…</pre>
-      </div>
-    </section>
-
     <!-- TRANSPARENCY -->
     <section class="block panel policy-box">
       <h2 style="margin:0 0 8px;font-size:1rem">Transparency &amp; Takedown Policy</h2>
@@ -1267,16 +1237,17 @@
       fill('semester', semesters.items, x => x.number, x => x.label);
       fill('scheme', schemes.items, x => x.year, x => x.label);
       fill('category', categories.items, x => x.slug, x => x.name);
-      fill('source', sources.items, x => x.slug, x => x.name);
+      const activeSources = (sources.items || []).filter(s => !['vtunotesforall', 'vtu-easy'].includes(s.slug) && !s.policy?.requires_js_rendering);
+      fill('source', activeSources, x => x.slug, x => x.name);
       FILTER_IDS.forEach(enhanceSelect);
 
       const sh = $('sourcesHeading');
-      if (sh) sh.textContent = `Configured Source Adapters (${sources.count})`;
-      $('sourcesGrid').innerHTML = sources.items.map(s => `
+      if (sh) sh.textContent = `Configured Source Adapters (${activeSources.length})`;
+      $('sourcesGrid').innerHTML = activeSources.map(s => `
         <div class="source-card">
           <div style="display:flex;justify-content:space-between;align-items:center">
             <strong>${esc(s.name)}</strong>
-            <span class="badge ${s.policy?.requires_js_rendering ? 'redirected' : 'working'}">${s.policy?.requires_js_rendering ? 'SPA (Playwright)' : esc(s.status)}</span>
+            <span class="badge working">active</span>
           </div>
           <div class="muted" style="margin-top:4px">${esc(s.base_url)}</div>
           <div class="badges">
@@ -1288,10 +1259,7 @@
       `).join('');
     }
 
-    async function loadMetrics() {
-      const txt = await fetch('/api/v1/metrics').then(r => r.text());
-      $('metricsPre').textContent = txt.split('\n').slice(0, 26).join('\n');
-    }
+    function loadMetrics() {}
 
     let suggestTimer;
     $('q').addEventListener('input', () => {
@@ -1558,11 +1526,8 @@
     });
     $('searchForm').addEventListener('submit', runSearch);
     $('askForm').addEventListener('submit', runAsk);
-    $('refreshMetrics').addEventListener('click', loadMetrics);
 
-    loadMeta().then(() => {
-      loadMetrics();
-    });
+    loadMeta();
   </script>
 </body>
 </html>
