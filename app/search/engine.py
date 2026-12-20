@@ -274,6 +274,27 @@ class SearchEngine:
                     key=lambda item: (-item[0], -(res_by_id[item[1]].metadata_confidence or 0.0), res_by_id[item[1]].title)
                 )
 
+        # Deduplicate repeated button/PDF rows that all link back to the same source webpage,
+        # preferring the actual HTML page title over generic "Download PDF" anchor text.
+        deduped_scored: list[tuple[float, str, dict[str, float]]] = []
+        best_by_page: dict[tuple[str, str], tuple[int, bool]] = {}  # (source_id, page_url) -> (idx, is_html)
+        for item in final_scored:
+            sc_val, rid, bd = item
+            robj = res_by_id[rid]
+            page_key = (robj.primary_source_id, (robj.original_url or "").rstrip("/").lower())
+            is_html = robj.document_format == "html"
+            if page_key not in best_by_page:
+                best_by_page[page_key] = (len(deduped_scored), is_html)
+                deduped_scored.append(item)
+            else:
+                prev_idx, prev_is_html = best_by_page[page_key]
+                # Replace a generic "Download PDF" row with the proper HTML page entry
+                if is_html and not prev_is_html:
+                    prev_sc = deduped_scored[prev_idx][0]
+                    deduped_scored[prev_idx] = (max(sc_val, prev_sc), rid, bd)
+                    best_by_page[page_key] = (prev_idx, True)
+
+        final_scored = deduped_scored
         matched_resources = [res_by_id[rid] for _, rid, _ in final_scored]
         facets = _compute_facets(matched_resources)
 

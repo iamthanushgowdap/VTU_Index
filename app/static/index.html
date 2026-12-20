@@ -1427,12 +1427,24 @@
       const cleanTitle = (t) => String(t || '').replace(/\s*(\||»|–|-)\s*(VTUGO|VTU Circle|VTU Sync|vtuadda|TIE|VTU Notes|Take It Easy Engineers|VTUMATE|vtuwise).*$/i, '').trim();
       const statusLabel = (st) => ({ working: 'Live', redirected: 'Redirect', broken: 'Broken', access_restricted: 'Restricted', unknown: 'Unverified' }[st] || st.replace(/_/g, ' '));
 
-      // Group results hierarchically by source website
+      // Group results hierarchically by source website & deduplicate identical source page URLs
       const groupsMap = new Map();
+      const pageSeen = new Map();
       for (const r of data.results) {
-        const key = r.original_website_name || 'Other';
-        if (!groupsMap.has(key)) groupsMap.set(key, []);
-        groupsMap.get(key).push(r);
+        const siteKey = r.original_website_name || 'Other';
+        if (!groupsMap.has(siteKey)) {
+          groupsMap.set(siteKey, []);
+          pageSeen.set(siteKey, new Map());
+        }
+        const urlKey = (r.original_resource_url || r.original_website_url || '').replace(/\/+$/, '').toLowerCase();
+        const seen = pageSeen.get(siteKey);
+        const list = groupsMap.get(siteKey);
+        if (!seen.has(urlKey)) {
+          seen.set(urlKey, list.length);
+          list.push(r);
+        } else if (r.file_format === 'html' && list[seen.get(urlKey)].file_format !== 'html') {
+          list[seen.get(urlKey)] = r;
+        }
       }
       const groups = Array.from(groupsMap.entries()).sort((a, b) => {
         const maxA = Math.max(...a[1].map(x => Number(x.relevance_score || 0)));
