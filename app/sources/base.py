@@ -4,6 +4,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+from app.classifier.patterns import SUBJECT_CODE_BLACKLIST, SUBJECT_CODE_REGEX
 from app.crawler.extractor import ExtractedPage
 from app.crawler.url_utils import is_same_domain
 
@@ -61,6 +62,11 @@ class BaseSourceAdapter(ABC):
         if extracted.document_links:
             return True
         combined = f"{url} {extracted.title}".lower()
+        # Accept any page whose URL or title contains a valid VTU subject code (e.g., BIS714C, BAI701, BEC755C)
+        for m in SUBJECT_CODE_REGEX.finditer(f"{url} {extracted.title}"):
+            tok = m.group(1).upper()
+            if tok not in SUBJECT_CODE_BLACKLIST and sum(ch.isdigit() for ch in tok) >= 2:
+                return True
         keywords = (
             "notes", "paper", "question", "syllabus", "lab", "manual",
             "program", "scheme", "semester", "sem", "module", "pdf",
