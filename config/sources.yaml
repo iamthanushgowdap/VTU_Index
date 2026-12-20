@@ -1,0 +1,150 @@
+# Centralized Source Registry Configuration
+# Updated with live investigation findings (see SOURCE_INVESTIGATION.md).
+# Add new VTU or future academic sources here without changing engine code.
+
+sources:
+  - slug: vtucircle
+    name: VTU Circle
+    base_url: https://vtucircle.com/
+    category: vtu_resource_site
+    adapter_name: vtucircle
+    enabled: true
+    reliability_score: 0.85
+    config:
+      sitemap_urls:
+        - https://vtucircle.com/sitemap_index.xml
+      cms: wordpress
+    policy:
+      crawling_allowed: true
+      respect_robots_txt: true
+      allowed_discovery_methods: ["sitemap", "internal_link"]
+      disallowed_paths: ["/wp-admin/", "/search/", "/archive/", "/201/", "/month/", "/trackback/", "/feed/", "/comments/feed/", "/tag/", "/goaccess.html", "/live-stats.html"]
+      crawl_frequency_hours: 24
+      rate_limit_delay_seconds: 2.0
+      max_pages_per_crawl: 150
+      max_depth: 3
+      requires_js_rendering: false
+      terms_notes: "robots.txt 200 OK; WordPress 7.2 behind Cloudflare (no challenge). Sitemap index available."
+      restrictions_summary: "Respect Disallow rules for /search/, /*?s=, /archive/, /feed/, /tag/, /wp-admin/."
+
+  - slug: vtusync
+    name: VTU Sync
+    base_url: https://vtusync.in/
+    category: vtu_resource_site
+    adapter_name: vtusync
+    enabled: true
+    reliability_score: 0.82
+    config:
+      sitemap_urls:
+        - https://vtusync.in/sitemap_index.xml
+      cms: wordpress
+    policy:
+      crawling_allowed: true
+      respect_robots_txt: true
+      allowed_discovery_methods: ["sitemap", "internal_link", "rss_feed"]
+      disallowed_paths: ["/wp-admin/"]
+      crawl_frequency_hours: 24
+      rate_limit_delay_seconds: 2.0
+      max_pages_per_crawl: 150
+      max_depth: 3
+      requires_js_rendering: false
+      terms_notes: "robots.txt 200 OK; WordPress on Apache. 8 child sitemaps under sitemap_index.xml."
+      restrictions_summary: "Disallow /wp-admin/ (admin-ajax.php allowed). External PDF links preserved without mirroring."
+
+  - slug: vtugo
+    name: VTU GO
+    base_url: https://vtugo.in/
+    category: vtu_resource_site
+    adapter_name: vtugo
+    enabled: true
+    reliability_score: 0.88
+    config:
+      sitemap_urls:
+        - https://vtugo.in/sitemap.xml
+      cms: custom_ssr
+    policy:
+      crawling_allowed: true
+      respect_robots_txt: true
+      allowed_discovery_methods: ["sitemap", "internal_link"]
+      disallowed_paths: []
+      crawl_frequency_hours: 24
+      rate_limit_delay_seconds: 1.5
+      max_pages_per_crawl: 250
+      max_depth: 3
+      requires_js_rendering: false
+      terms_notes: "robots.txt explicitly allows * and AI search bots (OAI-SearchBot, Claude-SearchBot, PerplexityBot). Flat sitemap.xml has 846 URLs."
+      restrictions_summary: "No path restrictions in robots.txt; cite and link back to vtugo.in."
+
+  - slug: vtuadda
+    name: VTU Adda
+    base_url: https://vtuadda.com/
+    category: vtu_resource_site
+    adapter_name: vtuadda
+    enabled: true
+    reliability_score: 0.83
+    config:
+      sitemap_urls:
+        - https://vtuadda.com/sitemap-index.xml
+        - https://vtuadda.com/sitemap.xml
+      cms: nextjs
+    policy:
+      crawling_allowed: true
+      respect_robots_txt: true
+      allowed_discovery_methods: ["sitemap", "internal_link"]
+      disallowed_paths: ["/admin/", "/api/"]
+      crawl_frequency_hours: 24
+      rate_limit_delay_seconds: 2.0
+      max_pages_per_crawl: 200
+      max_depth: 3
+      requires_js_rendering: false
+      terms_notes: "robots.txt 200 OK; Next.js SSR app with /subject/<CODE> and /branch/<branch> routes. Uses sitemap-index.xml (hyphen)."
+      restrictions_summary: "Disallow /admin/ and /api/."
+
+  - slug: takeiteasyengineers
+    name: Take It Easy Engineers
+    base_url: https://takeiteasyengineers.com/
+    category: vtu_resource_site
+    adapter_name: takeiteasyengineers
+    enabled: true
+    reliability_score: 0.84
+    config:
+      sitemap_urls:
+        - https://takeiteasyengineers.com/sitemap_index.xml
+      cms: wordpress
+    policy:
+      crawling_allowed: true
+      respect_robots_txt: true
+      allowed_discovery_methods: ["sitemap", "internal_link", "rss_feed"]
+      disallowed_paths: []
+      crawl_frequency_hours: 24
+      rate_limit_delay_seconds: 2.0
+      max_pages_per_crawl: 150
+      max_depth: 3
+      requires_js_rendering: false
+      terms_notes: "robots.txt 200 OK (Yoast); WordPress behind Cloudflare (no challenge). 5 child sitemaps under sitemap_index.xml."
+      restrictions_summary: "No path restrictions in robots.txt; preserve attribution."
+
+  - slug: vtunotesforall
+    name: VTU Notes For All
+    base_url: https://vtunotesforall.in/
+    category: vtu_resource_site
+    adapter_name: vtunotesforall
+    enabled: true
+    reliability_score: 0.72
+    config:
+      sitemap_urls:
+        - https://vtunotesforall.in/sitemap.xml
+      cms: spa_netlify
+    policy:
+      crawling_allowed: true
+      respect_robots_txt: true
+      allowed_discovery_methods: ["internal_link", "manual_curated"]
+      allowed_paths: ["/branch/", "/placement-guide/", "/profile/", "/about/", "/contact/"]
+      disallowed_paths: ["/private/", "/temp/"]
+      crawl_frequency_hours: 48
+      rate_limit_delay_seconds: 10.0
+      max_pages_per_crawl: 50
+      max_depth: 2
+      requires_js_rendering: true
+      terms_notes: "robots.txt 200 OK; Netlify-hosted client-rendered SPA. /sitemap.xml returns HTML SPA fallback (0 XML <loc> entries)."
+      restrictions_summary: "Honor Crawl-delay: 10 and disallow /private/, /temp/. Requires Playwright JS fallback for dynamic links."

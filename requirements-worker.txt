@@ -1,0 +1,10 @@
+# Optional background worker dependencies (for Docker Compose / Celery deployments)
+# Not required for Vercel serverless deployments.
+-r requirements.txt
+celery>=5.4.0,<6.0.0
+redis>=5.0.0,<6.0.0
+
+# Optional extras:
+# playwright>=1.45.0             # JS-rendered page fallback (e.g. VTU Notes For All SPA)
+# sentence-transformers>=3.0.0   # Dense neural embeddings (NEURAL_EMBEDDINGS_ENABLED=true)
+# pgvector>=0.3.0                # Vector column support on PostgreSQL

@@ -1,0 +1,19 @@
+# Exclude local dev DB, tests, raw media duplicates, and caches from Vercel bundle
+.git
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.env
+vtu_search.db
+*.sqlite
+*.sqlite3
+tests/
+frontend/
+config/VTU_INDEX.mp4
+docker-compose.yml
+Dockerfile
+requirements-worker.txt
+*.log
