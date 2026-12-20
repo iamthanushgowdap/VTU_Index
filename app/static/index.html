@@ -1187,7 +1187,7 @@
     <!-- SOURCES -->
     <section class="block" id="sources">
       <div class="section-head">
-        <h2>Configured Source Adapters (6)</h2>
+        <h2 id="sourcesHeading">Configured Source Adapters</h2>
         <div class="muted"><a href="/api/v1/docs" target="_blank" style="color:var(--accent)">OpenAPI Docs ↗</a></div>
       </div>
       <div class="grid-2" id="sourcesGrid"></div>
@@ -1270,6 +1270,8 @@
       fill('source', sources.items, x => x.slug, x => x.name);
       FILTER_IDS.forEach(enhanceSelect);
 
+      const sh = $('sourcesHeading');
+      if (sh) sh.textContent = `Configured Source Adapters (${sources.count})`;
       $('sourcesGrid').innerHTML = sources.items.map(s => `
         <div class="source-card">
           <div style="display:flex;justify-content:space-between;align-items:center">
